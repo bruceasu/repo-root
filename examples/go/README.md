@@ -1,0 +1,19 @@
+repo/
+  AGENTS.md
+  CODEX.md
+  .github/
+    copilot-instructions.md
+    pull_request_template.md
+  tasks/
+    TASK_TEMPLATE.md
+  docs/
+    architecture/
+      package-boundaries.md
+      api-contracts.md
+      runtime-and-deploy.md
+  scripts/
+    verify.sh
+  cmd/
+  internal/
+  pkg/        # only if you intentionally expose reusable packages
+  go.mod

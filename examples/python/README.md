@@ -1,0 +1,18 @@
+repo/
+  AGENTS.md
+  CODEX.md
+  .github/
+    copilot-instructions.md
+    pull_request_template.md
+  tasks/
+    TASK_TEMPLATE.md
+  docs/
+    architecture/
+      module-boundaries.md
+      api-contracts.md
+      config-and-secrets.md
+  scripts/
+    verify.sh
+  app/
+  tests/
+  pyproject.toml
