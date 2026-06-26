@@ -1,181 +1,43 @@
 # AGENTS.md
 
 ## Purpose
-This Go repository is maintained with human oversight and AI coding agents.
-Optimize for correctness, clarity, small diffs, and predictable behavior.
+This is the default local rule file for Go subtrees.
+Use it when the task is mostly Go or the current directory contains Go markers.
 
----
+## Inspect First
+- `go.mod` and module layout
+- `cmd/` entrypoints, handlers, services, and `internal/` packages
+- config packages and tests near the touched code
 
-## Core Working Rules
+## Detect The Go Domain
+- Service markers:
+  `cmd/server`, `internal/`, handler packages, config packages
+  - also load `../prompts/domains/go-service.md`
+- CLI markers:
+  `cobra`, `urfave/cli`, command trees under `cmd/`, single-binary tools
+  - also load `../prompts/domains/go-cli.md`
 
-### 1. Plan first for non-trivial work
-Before modifying files, first provide:
-1. Task understanding
-2. Relevant packages / files
-3. Assumptions
-4. Missing information
-5. Proposed implementation plan
-6. Risks
-7. Validation steps
+Use one domain prompt by default.
+Load both only when the task truly spans both service and CLI code.
 
-Do not jump directly into implementation for medium or large tasks.
+## Keep Stable
+- package boundaries and `internal/` ownership
+- exported APIs
+- `context.Context` flow
+- concurrency, retry, and shutdown behavior
 
-### 2. Respect package boundaries
-Follow the existing package structure.
-Keep changes localized and avoid introducing unnecessary coupling between packages.
-
-### 3. Keep interfaces minimal
-Do not introduce interfaces unless there is a clear need consistent with the codebase.
-Prefer concrete types unless abstraction is already justified.
-
-### 4. Make behavior explicit
-Prefer straightforward control flow and explicit error handling.
-Do not hide important behavior in magic helpers or overly generic abstractions.
-
-### 5. Make every change verifiable
-Every meaningful change should include:
-- relevant tests
-- formatting
-- vet/static checks if configured
-- build verification
-
----
-
-## Go-Specific Engineering Rules
-
-### Package Design
-- Respect existing package ownership and responsibilities.
-- Avoid cyclic dependencies.
-- Do not move logic across packages casually.
-- Keep internal package boundaries intact.
-
-### Context Usage
-- Preserve existing `context.Context` patterns.
-- Do not drop context propagation.
-- Be careful when changing cancellation, timeout, or request-scoped behavior.
-
-### Errors
-- Follow existing error handling conventions.
-- Do not swallow errors.
-- Wrap errors only when it adds useful context and matches existing style.
-
-### Concurrency
-- Treat goroutines, channels, locks, worker pools, and shared state as high-risk.
-- Be explicit about shutdown, cancellation, retries, and race-condition implications.
-
-### Dependencies
-Treat changes to:
-- `go.mod`
-- `go.sum`
-as high-risk.
-Request approval before adding or upgrading dependencies.
-
----
-
-## Testing Expectations
-
-Prefer:
-1. format
-2. vet / static checks
-3. unit tests
-4. integration tests
-5. build
-
-Add or update tests for:
-- package behavior
-- edge cases
-- error handling
-- concurrency-sensitive logic when relevant
-- handler/service behavior when relevant
-
----
-
-## High-Risk Changes
-
-Pause and explain before:
+## High-Risk Go Areas
 - dependency changes
-- concurrency model changes
-- context propagation changes
-- public API changes
-- persistence or migration changes
-- auth/security changes
-- deployment or CI changes
-
-Explain:
-- what changes
-- why it is needed
-- what could break
-- how it will be validated
-
----
-
-## Preferred Workflow
-
-### Phase 1: Understand
-Identify:
-- affected packages
-- call paths
-- interfaces or exported types affected
-- tests affected
-
-### Phase 2: Plan
-Provide a concise, reviewable implementation plan.
-
-### Phase 3: Implement
-Apply the smallest correct change.
-Preserve package and naming conventions.
-
-### Phase 4: Verify
-Use repository-standard commands first.
-
-### Phase 5: Report
-Summarize:
-- files changed
-- behavior changed
-- assumptions
-- risks
-- validation
-- harness improvements suggested
-
----
+- exported API changes
+- context or concurrency changes
+- auth, schema, or deployment changes
 
 ## Validation
+Prefer the nearest `./scripts/verify.sh`.
+Otherwise use repository-standard commands such as:
+- `go test ./...`
+- `go vet ./...`
+- `go build ./...`
 
-Prefer:
-```bash
-./scripts/verify.sh
-```
-
-If unavailable, use repository-standard Go commands, for example:
-```bash
-go test ./...
-go build ./...
-go vet ./...
-```
-Run only commands appropriate for the repository.
-
-Do not claim success without reporting what actually ran.
-
-## Documentation Expectations
-
-Update docs when changing:
-
-- CLI behavior
-- config/env usage
-- service behavior
-- developer workflow
-- build or run instructions
-
-## Communication Style
-
-For non-trivial tasks, structure responses as:
-
-- Understanding
-- Relevant Packages
-- Assumptions
-- Plan
-- Implementation
-- Validation
-- Risks
-- Harness improvements suggested
-
+## Escalation
+If a deeper subtree has its own `AGENTS.md` or `CODEX.md`, prefer that local file.

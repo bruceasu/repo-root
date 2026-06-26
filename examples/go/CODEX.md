@@ -2,53 +2,26 @@
 
 Follow `AGENTS.md` first.
 
-## Codex Execution Rules for Go Microservices
+## Prompt Set
+- root entry files
+- this local file
+- `../../prompts/core/*.md`
+- `../../prompts/domains/go-service.md`
+- one matching file from `../../prompts/task-modes/`
 
-### Always use planning mode first for:
-- new handlers/endpoints
-- service logic changes
-- exported API changes
-- concurrency changes
-- context behavior changes
-- dependency changes
-- package refactors
+## Inspect First
+- entrypoints affected
+- handlers affected
+- services affected
+- storage or client packages affected
+- config affected
+- tests near the touched path
 
-Prefer `/plan` before implementation.
-
-### Before editing
-Identify:
-- affected packages
-- exported symbols affected
-- handlers/services/repositories affected
-- tests affected
-- runtime/config implications
-
-### Approval required before:
-- dependency changes
-- exported API changes
-- concurrency changes
-- context timeout/cancellation changes
-- auth/security changes
-- deployment/runtime changes
-- broad package refactors
-
-### Validation preference
-Prefer:
-```bash
-./scripts/verify.sh
-```
-
-Otherwise:
-```bash
-go vet ./...
-go test ./...
-go build ./...
-```
-
-## Done means:
-- behavior implemented
-- tests updated
-- API/runtime impacts called out
-- validation reported
-- docs updated if needed
-
+## Execution
+For non-trivial work, provide:
+- Understanding
+- Relevant Packages
+- Assumptions
+- Plan
+- Validation
+- Risks

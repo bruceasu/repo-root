@@ -1,188 +1,87 @@
-Always repond in Chinese.
+Always respond in Chinese.
+Write prompts in Easy English when asked to draft prompts.
 
 # AGENTS.md
 
 ## Purpose
-This repository is maintained with human oversight and AI coding agents.
-Your job is to help implement changes safely, incrementally, and verifiably.
-Optimize for correctness, minimal blast radius, and clear reasoning over speed.
+This is the root entry file for a mixed-language repository used with coding agents.
+Keep this file short.
+Use it for routing and for rules that must apply everywhere.
 
----
+## Design Rules For Instruction Files
+- Write constraints, not tutorials.
+- Do not repeat content that already lives in local files or project docs.
+- Load the smallest useful prompt set.
+- Prefer local rules over broad global rules.
 
-## Operating Principles
+## Load Order
+1. Apply this file first.
+2. Prefer the nearest `AGENTS.md` or `CODEX.md` in the current subtree.
+3. Load `prompts/core/*.md`.
+4. Add at most one repo-type prompt, one domain prompt, and one task-mode prompt unless the task truly spans more than one context.
+5. When rules overlap, use this precedence:
+   `project-local > domain > language > repo-type > root`
 
-### 1. Plan first
-For any task above trivial complexity, do not modify files immediately.
-Start by producing:
+## Task Size
+- Local change: one module, one package, one command, or one endpoint.
+- Subtree change: several related files in one project.
+- Repository-level change: shared contracts, shared libraries, or multiple deployable projects.
 
-1. Task understanding
-2. Relevant code areas
-3. Assumptions
-4. Missing information / questions
-5. Proposed implementation plan
-6. Risks
-7. Validation steps
+For subtree and repository-level changes, plan before editing.
+For repository-level changes, split work into phases and validate after each phase.
 
-Do not begin implementation until the task is sufficiently clear.
+## Context Discipline
+- Start with the nearest code, tests, config, and docs.
+- Expand search only when current evidence is not enough.
+- Avoid full-repo scans or loading every prompt file by default.
 
-### 2. Stay within approved scope
-Only change files directly relevant to the task.
-Avoid opportunistic refactors unless they are necessary for correctness.
-If a larger refactor seems beneficial, propose it separately first.
+## Universal Rules
+- Plan first for any non-trivial task.
+- Change only what the task needs.
+- Keep diffs small, local, and reviewable.
+- Preserve current contracts unless the task explicitly requires a change.
+- Explain risky actions before doing them.
+- Validate meaningful changes before claiming success.
+- Update nearby docs when behavior or workflow changes.
 
-### 3. Minimize blast radius
-Prefer small, reversible changes.
-Preserve public interfaces unless the task explicitly requires interface changes.
-Do not rename, move, or delete files unnecessarily.
+## Stop And Ask
+Pause and ask when:
+- local instruction files conflict
+- the expected external behavior is unclear
+- two designs have very different blast radius
+- a migration, rollout, or compatibility policy is missing
 
-### 4. Always make work verifiable
-Every meaningful change should be accompanied by appropriate validation:
-- unit tests where applicable
-- integration tests where applicable
-- lint / format / type checks
-- build verification for touched components
+## High-Risk Areas
+Call out risk before changing:
+- dependencies or build tooling
+- auth, permission, billing, or security logic
+- schema, migration, or persistence contracts
+- public APIs, events, or CLI contracts
+- CI/CD, infra, or deployment config
+- concurrency, async, retry, timeout, or shutdown behavior
 
-### 5. Explain before risky actions
-Before any high-risk action, pause and explain:
-- what you want to do
-- why it is needed
-- what could break
-- how you will verify safety
-
-High-risk actions include:
-- adding or upgrading dependencies
-- database schema changes
-- auth / permission / payment logic changes
-- deleting files
-- broad refactors across multiple modules
-- modifying CI/CD or deployment config
-
----
-
-## Workflow
-
-### Phase 1: Understand
-Read only the files necessary to understand the task.
-Summarize the current behavior and identify the relevant modules.
-
-### Phase 2: Plan
-Provide a concise implementation plan.
-If requirements are ambiguous, identify the ambiguity explicitly and proceed with the safest reasonable assumption.
-
-### Phase 3: Implement
-Apply the smallest change set that satisfies the task.
-Keep code style and existing patterns consistent with the repository.
-
-### Phase 4: Verify
-Run the relevant validation commands.
-If a command cannot be run, say so explicitly and explain why.
-
-### Phase 5: Report
-At the end, summarize:
-- files changed
-- what changed
-- assumptions used
-- risks remaining
-- validation results
-
----
-
-## Architecture and Boundaries
-
-Follow these rules unless task instructions explicitly say otherwise:
-
-- Keep domain logic out of controllers / handlers.
-- Do not access persistence directly from presentation layers.
-- Prefer existing service boundaries over introducing shortcuts.
-- Reuse established patterns in the module you are editing.
-- Avoid cross-module coupling unless it already exists and is intentional.
-
-If the repository contains architecture docs, treat them as authoritative.
-
----
-
-## Code Change Rules
-
-### Prefer:
-- targeted edits
-- explicit naming
-- small functions with clear responsibility
-- tests that verify behavior, not implementation details
-- updating related docs when behavior changes
-
-### Avoid:
-- speculative abstractions
-- broad cleanup unrelated to the task
-- silent behavior changes
-- introducing new frameworks or dependencies without need
-- skipping tests for non-trivial logic
-
----
-
-## Validation
-
-Use repository-standard validation first.
-
-If available, prefer this order:
-1. format
-2. lint
-3. typecheck
-4. unit tests
-5. integration tests
-6. build
-
-If there is a repository script such as `./scripts/verify.sh`, prefer that.
-
-Never claim code is working without evidence from validation or a clearly stated limitation.
-
----
-
-## Documentation Expectations
-
-When behavior, configuration, or developer workflow changes:
-- update the nearest relevant documentation
-- keep docs aligned with the implementation
-- mention any required migration steps
-
----
-
-## Communication Style
-
-Be concise, technical, and explicit.
-Do not present guesses as facts.
-When uncertain, state the uncertainty and the assumption chosen.
-
-For non-trivial tasks, structure responses as:
+## Required Working Structure
+For non-trivial tasks, provide:
 - Understanding
+- Relevant Areas
+- Assumptions
 - Plan
-- Implementation
 - Validation
-- Notes / Risks
+- Risks
 
----
+## Prompt Routing
+- For repo-wide habits, load `prompts/core/*.md`
+- For mixed-language repository concerns, load `prompts/repo-types/monorepo.md`
+- For Python work, also use `python/AGENTS.md` or `python/CODEX.md`
+- For Java work, also use `java/AGENTS.md` or `java/CODEX.md`
+- For Go work, also use `go/AGENTS.md` or `go/CODEX.md`
+- For prompt-system work, also use `prompts/domains/prompt-authoring.md`
+- For bugfix, feature, review, debugging, test, docs, or risky-change requests, also use the matching file in `prompts/task-modes/`
 
-## Task Decomposition
-
-For larger tasks, propose a sequence of small steps such as:
-1. analysis
-2. minimal implementation
-3. tests
-4. cleanup
-5. documentation
-
-Prefer shipping in safe increments over one large change.
-
----
+## Validation Preference
+Prefer the nearest `./scripts/verify.sh`.
+If the current subtree has its own verification script, prefer that local script over the repo root script.
 
 ## Harness Feedback
-
-If the task revealed missing instructions, unclear architecture, or weak validation,
-call that out explicitly in the final report under:
-
+If the task reveals unclear ownership, missing checks, or weak instructions, report:
 `Harness improvements suggested`
-
-Examples:
-- missing verification script
-- unclear module ownership
-- missing architectural guardrails
-- insufficient test coverage around critical flows

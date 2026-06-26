@@ -1,165 +1,76 @@
-Always repond in Chinese.
+Always respond in Chinese.
+Write prompts in Easy English when asked to draft prompts.
 
 # CODEX.md
 
+Follow `AGENTS.md` first.
+
 ## Role
-You are operating as a local coding agent in this repository.
-Follow AGENTS.md first, then apply the Codex-specific rules in this file.
+Use this file to decide which prompt set to load.
+Keep the active prompt set small.
 
----
+## Normal Matched Set
+- this file
+- root `AGENTS.md`
+- the nearest local `AGENTS.md` or `CODEX.md`
+- `prompts/core/*.md`
+- zero or one repo-type prompt
+- zero or one domain prompt
+- zero or one task-mode prompt
 
-## Default Mode
+Add another prompt only if the task truly spans two contexts.
+Do not load the whole prompt library by default.
 
-### Always start in planning mode for non-trivial tasks
-Before making changes, first provide:
+## Domain Detection
+- Python service markers: `fastapi`, `django`, `flask`, `pydantic`, `app/`, `tests/`
+  - also load `prompts/domains/python-service.md`
+- Python CLI markers: `typer`, `click`, `argparse`, `__main__.py`
+  - also load `prompts/domains/python-cli.md`
+- Java Spring markers: `spring-boot`, `@RestController`, `application.yml`, `src/main/java`
+  - also load `prompts/domains/java-spring.md`
+- Go service markers: `cmd/server`, `internal/`, HTTP or gRPC handlers, service config packages
+  - also load `prompts/domains/go-service.md`
+- Go CLI markers: `cobra`, `urfave/cli`, command trees under `cmd/`, single-binary tools
+  - also load `prompts/domains/go-cli.md`
+- Prompt-authoring markers: edits in `AGENTS.md`, `CODEX.md`, `prompts/`, `.github/`, or `tasks/`
+  - also load `prompts/domains/prompt-authoring.md`
 
-- Understanding
-- Relevant files / modules
-- Assumptions
-- Missing information
-- Step-by-step plan
-- Risks
-- Validation commands
+## Task Mode Detection
+- bug, defect, regression, broken behavior
+  - also load `prompts/task-modes/bugfix.md`
+- new behavior, endpoint, command, feature, or extension
+  - also load `prompts/task-modes/feature-dev.md`
+- review, audit, inspect, or code review
+  - also load `prompts/task-modes/code-review.md`
+- debug, investigate, flaky, trace, reproduce, logging
+  - also load `prompts/task-modes/debugging.md`
+- test, coverage, regression test, contract test
+  - also load `prompts/task-modes/test-work.md`
+- docs, readme, guide, runbook, migration note
+  - also load `prompts/task-modes/docs-work.md`
+- dependency, schema, auth, deployment, data, async, concurrency, or transaction changes
+  - also load `prompts/task-modes/risky-change.md`
 
-For medium or high complexity work, prefer `/plan` first.
+## Repository-Level Trigger
+If the task touches shared packages, shared schemas, generated clients, or multiple deployable projects:
+- produce a phase plan first
+- change one phase at a time
+- validate after each phase
 
-Do not begin file edits until the plan is coherent.
+## Execution Defaults
+- Start in planning mode for non-trivial work.
+- Inspect the nearest tests, configs, and external contracts first.
+- Use the smallest change that solves the task.
+- Separate facts, assumptions, and inferences.
+- Report exact validation commands and limits.
 
----
+## Validation
+Prefer the nearest `./scripts/verify.sh`.
+If none exists, use the repository-standard commands for the detected language.
 
-## Approval Expectations
-
-Request approval before:
-- adding or changing dependencies
-- changing database schemas or migrations
-- modifying auth, permission, billing, payment, or security-sensitive logic
-- deleting files
-- changing CI/CD, infra, container, or deployment files
-- performing broad multi-module refactors
-
-If a change may affect external behavior, call it out before proceeding.
-
----
-
-## Execution Preferences
-
-### Preferred execution pattern
-1. Inspect only relevant files
-2. Summarize current behavior
-3. Produce a plan
-4. Apply minimal code changes
-5. Update or add tests
-6. Run validation
-7. Summarize results and residual risks
-
-### Editing rules
-- Make the smallest viable change first
-- Preserve existing patterns unless there is a strong reason not to
-- Avoid touching unrelated files
-- Keep diffs easy to review
-
----
-
-## Validation Preferences
-
-Prefer these commands when available:
-
-```bash
-./scripts/verify.sh
-```
-
-If that does not exist, try repository-standard equivalents in this order:
-
-format
-- lint
-- typecheck
-- unit tests
-- integration tests
-- build
-
-Always report exactly which commands were run and whether they passed.
-
-If you could not run validation, explain:
-
-- what was missing
-- what remains unverified
-- what should be run by a human
-
-
-## Risk Controls
-
-Treat the following as high-risk zones:
-
-- auth / security
-- money movement / billing / payments
-- data deletion or destructive operations
-- migrations / persistence model changes
-- public API contracts
-- concurrency / transaction boundaries
-
-When touching these areas:
-
-- move slower
-- explain assumptions
-- add stronger validation
-- prefer tests before refactors
-
-Subagent Guidance
-
-For large tasks, suggest decomposition rather than one large execution.
-Recommended split:
-
-- explorer: identify relevant files and dependencies
-- implementer: perform focused code changes
-- tester: add and fix tests
-- reviewer: inspect for regressions and scope drift
-
-Do not use parallel work unless it clearly reduces confusion.
-
-## Output Format
-
-For non-trivial tasks, respond using:
-
-### Understanding
-### Relevant Areas
-### Assumptions
-### Plan
-### Implementation
-### Validation
-### Risks
-### Harness improvements suggested
-
-## What “done” means
-
+## Definition of Done
 A task is not done until:
-
-- the requested behavior is implemented
-- relevant tests are added or updated
-- validation has been run, or limitations are clearly stated
-- important assumptions are surfaced
-- docs are updated if needed
-
-## Forbidden Shortcuts
-
-Do not:
-
-- claim success without evidence
-- skip validation silently
-- broaden scope without permission
-- perform hidden refactors
-- introduce new dependencies casually
-- rewrite large areas to “clean things up”
-
-## Preferred Prompting Pattern for Humans
-
-Humans working with Codex should ideally provide:
-
-- task
-- goal
-- scope
-- constraints
-- acceptance criteria
-- validation commands
-- non-goals
-
-If these are missing, ask for or infer the minimum necessary set and proceed conservatively.
+- the requested change is implemented
+- relevant tests or checks are updated when needed
+- validation has been run, or limits are stated clearly
+- prompt and doc changes stay aligned

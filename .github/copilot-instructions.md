@@ -1,150 +1,36 @@
 # .github/copilot-instructions.md
 
-## Repository onboarding for Copilot
-
-This repository uses AI agents under human review.
-Prioritize safe, reviewable, well-validated changes over speed.
-
 Read `AGENTS.md` first.
-This file adds GitHub/Copilot-specific workflow guidance.
+Use this file as the GitHub Copilot entry point.
 
----
+## Load A Small Prompt Set
+- prefer the nearest local `AGENTS.md` or `CODEX.md`
+- load all files in `prompts/core/`
+- add at most one repo-type prompt, one domain prompt, and one task-mode prompt unless the task truly spans more
+- use this precedence when rules overlap:
+  `project-local > domain > language > repo-type > root`
 
-## Default behavior
+## Routing
+- mixed-language repo work:
+  `prompts/repo-types/monorepo.md`
+- prompt-system work:
+  `prompts/domains/prompt-authoring.md`
+- bugfix, feature, review, debugging, test, docs, or risky work:
+  the matching file in `prompts/task-modes/`
+- Python work:
+  `python/AGENTS.md`
+- Java work:
+  `java/AGENTS.md`
+- Go work:
+  `go/AGENTS.md`
 
-### Plan before coding
-For any task above trivial complexity:
-- first explain your understanding
-- identify affected files or modules
-- list assumptions
-- list missing information
-- propose a step-by-step plan
-- identify risks
-- define validation steps
+## Defaults
+- plan first for non-trivial tasks
+- keep changes small and easy to review
+- inspect local code, tests, and config before broad exploration
+- explain risky changes before making them
+- report exact validation commands and limits
 
-Do not jump directly into implementation for medium or large tasks.
-
-### Optimize for reviewability
-Keep pull requests easy to review:
-- prefer smaller diffs
-- keep commits logically grouped if commits are used
-- avoid unrelated cleanup
-- explain rationale for non-obvious design choices
-
----
-
-## Scope and change control
-
-Only modify files relevant to the requested task.
-If you discover adjacent issues:
-- mention them separately
-- do not silently include them in the same change unless necessary
-
-If the task appears under-specified, ask clarifying questions or state the safest assumptions explicitly before coding.
-
----
-
-## Testing and verification
-
-Every non-trivial code change should be validated.
-
-Preferred order:
-1. formatting
-2. linting
-3. type checking
-4. unit tests
-5. integration tests
-6. build
-
-If a repository standard verification script exists, use it.
-
-In final summaries and PR descriptions, include:
-- validation commands run
-- pass/fail status
-- anything not verified
-
----
-
-## PR / issue alignment
-
-When working from an issue or task:
-- align implementation to the stated goal
-- preserve non-goals
-- avoid solving broader problems unless explicitly asked
-
-If creating or updating a PR description, include:
-- summary of the change
-- why the change was made
-- files / modules affected
-- tests / validation performed
-- known risks or follow-up items
-
----
-
-## Architectural expectations
-
-Respect existing architecture and layering.
-
-General rules:
-- avoid bypassing service boundaries
-- avoid coupling presentation directly to persistence
-- preserve established module boundaries
-- prefer consistency with nearby code over introducing new patterns
-
-If the repository includes architecture docs, treat them as authoritative.
-
----
-
-## High-risk changes
-
-Before making high-risk changes, explicitly call out the risk and rationale.
-
-High-risk changes include:
-- auth / permissions
-- payments / billing
-- security-sensitive flows
-- migrations or destructive data changes
-- public API changes
-- CI/CD or deployment config changes
-
-These changes should include stronger validation and clearer reporting.
-
----
-
-## Documentation updates
-
-When behavior, setup, or developer workflow changes:
-- update relevant docs
-- update examples if applicable
-- mention migration or rollout considerations
-
----
-
-## Response format for non-trivial tasks
-
-Use this structure where possible:
-
-### Understanding
-### Assumptions
-### Plan
-### Implementation
-### Validation
-### Risks
-### Follow-ups
-
----
-
-## Harness Engineering feedback loop
-
-If a task exposed any weakness in the engineering harness, report it explicitly.
-
-Examples:
-- unclear requirements
-- missing module ownership docs
-- absent test harness for a critical path
-- weak architectural guardrails
-- no single verification entrypoint
-
-Label these as:
-
-`Harness improvements suggested`
+## Validation
+Prefer the nearest `./scripts/verify.sh`.
+If none exists, use the repository-standard commands for the detected language.

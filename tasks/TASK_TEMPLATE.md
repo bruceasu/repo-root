@@ -3,6 +3,12 @@
 ## Summary
 [One-sentence request]
 
+## Tool / Entry Point
+[Codex App / Codex CLI / Copilot / IDE plugin / IDE extension / other]
+
+## Context Hints
+[language, framework, repo area, project type, task mode, risky areas]
+
 ## Goal
 [Desired outcome]
 
